@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Franna - Ruleta de Beneficios</title>
+    <!-- Google Fonts para estilo Deco -->
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Montserrat:wght@300;400&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --verde-logo: #5C8D89;
+            --rosa-logo: #D19C97;
+            --crema-fondo: #F7F2E9;
+            --texto-oscuro: #4B3632;
+            --blanco: #ffffff;
+        }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background-color: var(--crema-fondo);
+            color: var(--texto-oscuro);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 500px;
+            width: 100%;
+            text-align: center;
+        }
+
+        .logo-container {
+            margin-bottom: 20px;
+        }
+
+        .logo-container img {
+            max-width: 250px;
+            height: auto;
+            /* Si no tienes el archivo aún, esto simula el estilo */
+            border-radius: 15px;
+        }
+
+        h1 {
+            font-family: 'Playfair Display', serif;
+            letter-spacing: 2px;
+            color: var(--verde-logo);
+            margin-bottom: 5px;
+        }
+
+        .subtitle {
+            font-size: 0.9em;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            margin-bottom: 30px;
+            color: var(--rosa-logo);
+            font-weight: bold;
+        }
+
+        /* Estilos de la Rueda */
+        .wheel-box {
+            position: relative;
+            width: 300px;
+            height: 300px;
+            margin: 0 auto 30px;
+            border: 8px solid var(--rosa-logo);
+            border-radius: 50%;
+            padding: 5px;
+            background: white;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+        }
+
+        #canvas {
+            border-radius: 50%;
+        }
+
+        .pointer {
+            position: absolute;
+            top: -15px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 0;
+            border-left: 15px solid transparent;
+            border-right: 15px solid transparent;
+            border-top: 25px solid var(--verde-logo);
+            z-index: 10;
+        }
+
+        button {
+            background-color: var(--verde-logo);
+            color: white;
+            border: none;
+            padding: 15px 35px;
+            font-size: 14px;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(92, 141, 137, 0.3);
+        }
+
+        button:hover {
+            background-color: #4a726f;
+            transform: translateY(-2px);
+        }
+
+        button:disabled {
+            background-color: #ccc;
+            transform: none;
+        }
+
+        /* Modales y Formularios */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top:0; left:0; width:100%; height:100%;
+            background: rgba(75, 54, 50, 0.7);
+            backdrop-filter: blur(3px);
+            z-index: 99;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            background: var(--blanco);
+            padding: 40px 30px;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+            z-index: 100;
+            width: 85%;
+            max-width: 350px;
+            text-align: center;
+        }
+
+        .modal h2 {
+            font-family: 'Playfair Display', serif;
+            color: var(--verde-logo);
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            margin: 20px 0;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-family: inherit;
+            box-sizing: border-box;
+        }
+
+        /* Tabla de Registro */
+        .admin-records {
+            margin-top: 50px;
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            font-size: 0.8em;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            color: var(--rosa-logo);
+            border-bottom: 2px solid var(--crema-fondo);
+            padding: 10px;
+        }
+
+        td {
+            padding: 10px;
+            border-bottom: 1px solid var(--crema-fondo);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div class="logo-container">
+            <!-- Si tienes el archivo, se verá aquí. Si no, el texto de abajo sirve de respaldo -->
+            <img src="logo.png" alt="Franna Logo" onerror="this.style.display='none'">
+            <h1>FRANNA</h1>
+            <div class="subtitle">Deco • Bazar • Regalos</div>
+        </div>
+
+        <div class="wheel-box">
+            <div class="pointer"></div>
+            <canvas id="canvas" width="300" height="300"></canvas>
+        </div>
+
+        <button id="spin-btn" onclick="spinWheel()">Girar la Suerte</button>
+
+        <div class="admin-records">
+            <p><strong>Panel de Validación (Vendedor)</strong></p>
+            <table id="recordsTable">
+                <thead>
+                    <tr>
+                        <th>Cliente</th>
+                        <th>Premio</th>
+                        <th>Código</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Modal -->
+    <div class="modal-overlay" id="overlay"></div>
+    <div class="modal" id="modal">
+        <h2 id="prize-title">¡Felicidades!</h2>
+        <p id="prize-text"></p>
+        <input type="text" id="userName" placeholder="Tu nombre completo">
+        <button onclick="saveWinner()">Reclamar Beneficio</button>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        
+        // Configuración de premios basada en estilo Deco/Regalos
+        const prizes = [
+            "10% OFF", "REGALO SORPRESA", "15% OFF", 
+            "ENVÍO GRATIS", "VOUCHER DECO", "5% OFF"
+        ];
+        
+        // Colores extraídos del logo
+        const colors = ["#5C8D89", "#D19C97", "#5C8D89", "#D19C97", "#5C8D89", "#D19C97"];
+
+        function drawWheel() {
+            const arc = (2 * Math.PI) / prizes.length;
+            for (let i = 0; i < prizes.length; i++) {
+                const angle = i * arc;
+                ctx.fillStyle = colors[i];
+                ctx.beginPath();
+                ctx.moveTo(150, 150);
+                ctx.arc(150, 150, 150, angle, angle + arc);
+                ctx.fill();
+
+                ctx.save();
+                ctx.translate(150, 150);
+                ctx.rotate(angle + arc / 2);
+                ctx.textAlign = "right";
+                ctx.fillStyle = "#ffffff";
+                ctx.font = "bold 12px Montserrat";
+                ctx.fillText(prizes[i], 130, 5);
+                ctx.restore();
+            }
+        }
+
+        let isSpinning = false;
+
+        function spinWheel() {
+            if (isSpinning) return;
+            isSpinning = true;
+            document.getElementById('spin-btn').disabled = true;
+
+            const extraSpins = 5 + Math.floor(Math.random() * 5);
+            const randomDegree = Math.floor(Math.random() * 360);
+            const totalRotation = (extraSpins * 360) + randomDegree;
+            
+            canvas.style.transition = "transform 4s cubic-bezier(0.15, 0, 0.15, 1)";
+            canvas.style.transform = `rotate(${totalRotation}deg)`;
+
+            setTimeout(() => {
+                const actualDegree = totalRotation % 360;
+                const prizeIndex = Math.floor(((360 - actualDegree + 270) % 360) / (360 / prizes.length));
+                const win = prizes[prizeIndex];
+                
+                document.getElementById('prize-text').innerHTML = `Ganaste: <strong>${win}</strong>`;
+                document.getElementById('overlay').style.display = 'block';
+                document.getElementById('modal').style.display = 'block';
+                selectedPrize = win;
+            }, 4000);
+        }
+
+        function saveWinner() {
+            const name = document.getElementById('userName').value;
+            if (!name) return alert("Por favor, dinos tu nombre");
+
+            const code = "FRA-" + Math.random().toString(36).substr(2, 5).toUpperCase();
+            const record = { name, prize: selectedPrize, code, date: new Date().toLocaleDateString() };
+
+            let history = JSON.parse(localStorage.getItem('franna_history') || "[]");
+            history.push(record);
+            localStorage.setItem('franna_history', JSON.stringify(history));
+
+            alert(`¡Perfecto ${name}! Tu código de validación es: ${code}`);
+            location.reload();
+        }
+
+        function loadRecords() {
+            const history = JSON.parse(localStorage.getItem('franna_history') || "[]");
+            const tbody = document.querySelector('#recordsTable tbody');
+            history.reverse().slice(0, 10).forEach(r => {
+                tbody.innerHTML += `<tr><td>${r.name}</td><td>${r.prize}</td><td><strong>${r.code}</strong></td></tr>`;
+            });
+        }
+
+        drawWheel();
+        loadRecords();
+    </script>
+</body>
+</html>
